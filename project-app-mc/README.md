@@ -39,6 +39,42 @@ Kita buat volume bagi msql agar file tidak hilang saat container di delete
 docker volume create mysql-storage
 ```
 
+logs 
+````powershell
+PS C:\Users\user\project-mc-1> docker volume ls
+DRIVER    VOLUME NAME
+local     0b41818923bc87cff35b7ae786465fc2dd89140788a9e36f4d964abf6ef4d86c
+local     41b60be168ccb94bc3034c20ce08d3a5c58fecaa9cf699025b7b14c21bb68784
+local     44edf568880c7983782d73dcfb2cfd7b9226c3e02d47927b1efc1837aa939fc0
+local     9180701f374ee9c81021847442edc59fc337ad446b1774677a799341a20a12c8
+local     b3e2e72a9bb9ece2e8a3bcc7d6a60f68364fe48126db983caed79d102746547b
+local     bacbf2959cd6824c85687f43098c97613fc3ee57aba65794e24a371d7d10d4ad
+local     backend_mysql-data
+local     mc1-vol
+local     mysql-data
+local     mysql-storage
+local     project-mc-1_mysql-data
+
+
+PS C:\Users\user\project-mc-1> docker volume inspect project-mc-1_mysql-data
+[
+    {
+        "CreatedAt": "2026-05-20T06:09:32Z",
+        "Driver": "local",
+        "Labels": {
+            "com.docker.compose.config-hash": "515fc3034fd3e80fb91735eb21aff523a22378d6618cb7f12485097498fd7ccc",
+            "com.docker.compose.project": "project-mc-1",
+            "com.docker.compose.version": "5.1.3",
+            "com.docker.compose.volume": "mysql-data"
+        },
+        "Mountpoint": "/var/lib/docker/volumes/project-mc-1_mysql-data/_data",
+        "Name": "project-mc-1_mysql-data",
+        "Options": null,
+        "Scope": "local"
+    }
+]
+````
+
 ### Langkah 3: Membuat docker-compose.yml
 Buat docker compose script untuk membuilt kontainer, mengorkestrasikan network sesuai segmentasi (be-net untuk BE service dan sql-net untuk MYSQL)
 
@@ -226,7 +262,164 @@ What's next:
     Filter, search, and stream logs from all your Compose services
     in one place with Docker Desktop's Logs view. docker-desktop://dashboard/logs
 ```
+Logs 
 
+```powershell
+PS C:\Users\user\project-mc-1\project-app-mc> docker container ls      
+CONTAINER ID   IMAGE                   COMMAND                  CREATED       STATUS          PORTS                                         NAMES
+484a7f0fbf6c   project-mc-1-backend    "docker-entrypoint.s…"   2 hours ago   Up 42 seconds   0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp   project-app-mc-app
+28d57f1a1d07   redis:alpine            "docker-entrypoint.s…"   2 hours ago   Up 43 seconds   6379/tcp                                      redis-container
+630d9456efc3   mysql:8                 "docker-entrypoint.s…"   2 hours ago   Up 43 seconds   3306/tcp, 33060/tcp                           mysql-container
+4ddec86adbff   phpmyadmin/phpmyadmin   "/docker-entrypoint.…"   2 hours ago   Up 44 seconds   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp       phpmyadmin-dashboard
+```
+
+```powershell
+PS C:\Users\user\project-mc-1\project-app-mc> docker compose ls
+NAME                STATUS              CONFIG FILES
+project-mc-1        running(4)          C:\Users\user\project-mc-1\docker-compose.yml
+```
+
+```powershell
+PS C:\Users\user\project-mc-1> docker network inspect project-mc-1_db-net
+[
+    {
+        "Name": "project-mc-1_db-net",
+        "Id": "d3bf2e2e1ecde62249f071c9e49a7d887eb1d9462238a5c0824b3fd0b5f780e4",
+        "Created": "2026-05-20T06:31:46.607562877Z",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "default",
+            "Options": null,
+            "Config": [
+                {
+                    "Subnet": "172.26.0.0/16",
+                    "Gateway": "172.26.0.1"
+                }
+            ]
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {
+            "com.docker.network.enable_ipv4": "true",
+            "com.docker.network.enable_ipv6": "false"
+        },
+        "Labels": {
+            "com.docker.compose.config-hash": "6e40bb1fa478272ef634c5e213aeece160ef1b378b092febdfc3933f4b6560b7",
+            "com.docker.compose.network": "db-net",
+            "com.docker.compose.project": "project-mc-1",
+            "com.docker.compose.version": "5.1.3"
+        },
+        "Containers": {
+            "28d57f1a1d07c559af41a5f7315dd8802ad747c9283ff8907af130f55198a25f": {
+                "Name": "redis-container",
+                "EndpointID": "6dcf9e230c9df3b793bbdd0680382e428eb1614b84ca143187335a7d2caffcdc",
+                "MacAddress": "86:8d:3b:bf:9a:b3",
+                "IPv4Address": "172.26.0.4/16",
+                "IPv6Address": ""
+            },
+            "484a7f0fbf6ceb5f572025f7c04a400bc68023a6bbb31ed2d344327b0c60fafe": {
+                "Name": "project-app-mc-app",
+                "EndpointID": "fb28caaad301272e9c33d3f8ba59cff05f24002680219dc1aeea5d412a006f4f",
+                "MacAddress": "82:8f:47:01:b9:81",
+                "IPv4Address": "172.26.0.5/16",
+                "IPv6Address": ""
+            },
+            "4ddec86adbff14818d200aedb2d43024ec740efce96db2284de7c100bb92ea54": {
+                "Name": "phpmyadmin-dashboard",
+                "EndpointID": "503bbabe712fd0b3c7b5c1b8ce384220ca9467d961a320e75e800c3c87b0d610",
+                "MacAddress": "c6:47:aa:78:ab:7b",
+                "IPv4Address": "172.26.0.2/16",
+                "IPv6Address": ""
+            },
+            "630d9456efc31458fb0c50c4ca189ea281abba216453add3bde4f1329d80b091": {
+                "Name": "mysql-container",
+                "EndpointID": "f5a9fddd39302b0106f1065dde1953272fd90ae7ff200b0ba4ff5516b355f90c",
+                "MacAddress": "b2:e8:c4:a7:d1:2e",
+                "IPv4Address": "172.26.0.3/16",
+                "IPv6Address": ""
+            }
+        },
+        "Status": {
+            "IPAM": {
+                "Subnets": {
+                    "172.26.0.0/16": {
+                        "IPsInUse": 7,
+                        "DynamicIPsAvailable": 65529
+                    }
+                }
+            }
+        }
+    }
+]
+
+
+PS C:\Users\user\project-mc-1> docker network inspect project-mc-1_be-net
+[
+    {
+        "Name": "project-mc-1_be-net",
+        "Id": "c431163764154aa962fa78cf649fd48edff851b47318a95c83eea10f3616c2b6",
+        "Created": "2026-05-20T06:31:46.660039384Z",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "default",
+            "Options": null,
+            "Config": [
+                {
+                    "Subnet": "172.27.0.0/16",
+                    "Gateway": "172.27.0.1"
+                }
+            ]
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {
+            "com.docker.network.enable_ipv4": "true",
+            "com.docker.network.enable_ipv6": "false"
+        },
+        "Labels": {
+            "com.docker.compose.config-hash": "119efcea3422ce63dcd4771a0a62cd7894dcf99ec6f244ee5160ddb8057653f2",
+            "com.docker.compose.network": "be-net",
+            "com.docker.compose.project": "project-mc-1",
+            "com.docker.compose.version": "5.1.3"
+        },
+        "Containers": {
+            "484a7f0fbf6ceb5f572025f7c04a400bc68023a6bbb31ed2d344327b0c60fafe": {
+                "Name": "project-app-mc-app",
+                "EndpointID": "d920d59397fc324718ee7730313add8721efadbc704d4a82acece8cce09007a9",
+                "MacAddress": "b2:06:36:39:2c:dc",
+                "IPv4Address": "172.27.0.2/16",
+                "IPv6Address": ""
+            }
+        },
+        "Status": {
+            "IPAM": {
+                "Subnets": {
+                    "172.27.0.0/16": {
+                        "IPsInUse": 4,
+                        "DynamicIPsAvailable": 65532
+                    }
+                }
+            }
+        }
+    }
+]
+```
 ### Langkah 5 : Endpoint Testing
 
 Saya menggunakan postman dalam testing, adapun kriteria testing yang diperlukan
@@ -324,4 +517,6 @@ Setelah proses tagging selesai, image didorong ke repositori pusat. Docker akan 
 ```powershell
 docker push ikchandra/final-project-docker:latest
 ```
-
+dokumentasi : https://hub.docker.com/repository/docker/ikchandra/final-project-docker/general
+dokumentasi : https://drive.google.com/file/d/1yhzShEgd_pDB-sHGu-5zLONDLIcbsn75/view?usp=drive_link
+Atau jika ingin dicoba : docker pull ikchandra/final-project-docker:latest
