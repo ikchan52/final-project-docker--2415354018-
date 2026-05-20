@@ -1,0 +1,54 @@
+services:
+  backend:
+    build: ./project-app-mc
+    container_name: project-app-mc-app
+    ports:
+      - ${APP_PORT:-3000}:3000
+    environment:
+      DB_HOST: mysql
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      REDIS_HOST: redis
+    networks:
+      - be-net
+      - db-net
+    depends_on:
+      - mysql
+      - redis
+
+  redis:
+    image: redis:alpine
+    container_name: redis-container
+    networks:
+      - db-net
+
+  mysql:
+    image: mysql:8
+    container_name: mysql-container
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - db-net
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: phpmyadmin-dashboard
+    ports:
+      - "8080:80"
+    environment:
+      PMA_HOST: mysql
+    networks:
+      - db-net
+
+networks:
+  be-net:
+    driver: bridge
+  db-net:
+    driver: bridge
+
+volumes:
+  mysql-data:

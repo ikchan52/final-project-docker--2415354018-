@@ -1,0 +1,11 @@
+node_modules
+.git
+.env
+logs
+*.log
+.idea
+.DS_Store
+Thumbs.db
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
